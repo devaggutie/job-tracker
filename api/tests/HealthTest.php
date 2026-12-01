@@ -15,6 +15,14 @@ final class HealthTest extends ApiTestCase
         self::assertSame('ok', $json['data']['db']);
     }
 
+    public function testApiPrefixIsStripped(): void
+    {
+        [$status, $json] = $this->request('GET', '/api/health');
+
+        self::assertSame(200, $status);
+        self::assertSame('ok', $json['data']['status']);
+    }
+
     public function testUnknownPathReturnsJson404(): void
     {
         [$status, $json] = $this->request('GET', '/nope');

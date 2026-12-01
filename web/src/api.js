@@ -16,12 +16,12 @@ async function parse(res) {
 }
 
 export async function get(path) {
-  const res = await fetch(path, { credentials: 'include' });
+  const res = await fetch('/api' + path, { credentials: 'include' });
   return parse(res);
 }
 
 async function csrfToken() {
-  const res = await fetch('/auth/csrf', { credentials: 'include' });
+  const res = await fetch('/api/auth/csrf', { credentials: 'include' });
   const body = await res.json();
   return body.data.csrfToken;
 }
@@ -29,7 +29,7 @@ async function csrfToken() {
 export async function send(method, path, data) {
   const token = await csrfToken();
 
-  const res = await fetch(path, {
+  const res = await fetch('/api' + path, {
     method,
     credentials: 'include',
     headers: {

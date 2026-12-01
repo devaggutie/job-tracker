@@ -14,6 +14,14 @@ final class ApplicationsTest extends ApiTestCase
         self::assertSame('unauthenticated', $json['error']);
     }
 
+    public function testApiPrefixRoutesApplicationRequests(): void
+    {
+        [$status, $json] = $this->request('GET', '/api/applications');
+
+        self::assertSame(401, $status);
+        self::assertSame('unauthenticated', $json['error']);
+    }
+
     public function testCreateAndShowWithStatusHistory(): void
     {
         [$token, $cookie] = $this->actingAs();

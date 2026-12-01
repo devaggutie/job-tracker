@@ -36,6 +36,12 @@ $router->get('/dashboard', [$dashboard, 'show']);
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
+if (str_starts_with($path, '/api/')) {
+    $path = substr($path, 4);
+} elseif ($path === '/api') {
+    $path = '/';
+}
+
 try {
     $router->dispatch($method, $path);
 } catch (Throwable $e) {
