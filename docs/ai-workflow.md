@@ -15,6 +15,14 @@ Running log of how AI assistance is used in this project. Newest entries at the 
 
 ---
 
+## 2026-12-01 — M7: AWS deployment (runbook + automation)
+
+- Model: mimo-v2.6-flash-free (opencode)
+- Delegated: `infra/README.md` runbook (EC2 + S3 + CloudFront free-tier setup in sequenced steps), `infra/user-data.sh` bootstrap, `infra/deploy.sh` (local build → rsync to EC2 → one-time remote `.env` with random DB passwords → image build → composer install → `up --wait` → migrations → health check → optional S3 sync + CloudFront invalidation), an `/api` request prefix on backend and frontend, and 2 regression tests.
+- Reviewed: full suite (30/30), dev-server smoke through the Vite proxy (`/api/health` JSON, SPA navigations to `/applications` and `/dashboard` returning `index.html`, `/api/auth/csrf`), `npm run build`, `bash -n` on both scripts, `docker compose config` under both `API_PORT=80` (prod) and the default; read the runbook's path-routing logic and the `*api*` CloudFront pattern against the SPA route table before committing.
+- Got wrong: (1) first architecture draft split CloudFront by the existing path prefixes (`/auth*`, `/applications*`, …) — then realized `/applications` is **both** an SPA route and an API path, so a deep-link refresh would have rendered API JSON in the browser; redesigned around an `/api` prefix *before* writing any infra files; (2) that redesign exposed a latent M5 bug: the Vite proxy had no `/dashboard` entry **and** proxied SPA routes, so refreshing `/applications` in dev returned the API's 401 JSON — one `/api` proxy entry fixed both, and the two new tests lock the prefix behavior in; (3) `deploy.sh` first draft used one multi-source `rsync --delete` (ambiguous delete semantics across sources) — split into a directory rsync with `--delete` plus a plain file rsync, and switched remote vendor from rsynced local files to `composer install --no-dev` so the script doesn't depend on the operator's OS/arch.
+- Outcome: pushed as 4 conventional commits awaiting PR review. Scope was runbook + automation by choice — no AWS resources were created this milestone; first real deployment happens when the user runs the runbook.
+
 ## 2026-11-24 — M6: CI (GitHub Actions)
 
 - Model: mimo-v2.6-flash-free (opencode)
@@ -22,6 +30,7 @@ Running log of how AI assistance is used in this project. Newest entries at the 
 - Reviewed: rehearsed the entire CI recipe in a one-off `job-tracker-api` container on the host network before pushing (same steps, same env, different port), re-ran the default Docker path with no `TEST_BASE_URL` set to confirm no regression, ran the exact `php -l` find/xargs pipeline, `npm ci` + build from a clean `node_modules`, and validated the workflow YAML with PyYAML.
 - Got wrong: (1) `HealthTest` had its own private `request()` that hardcoded `http://127.0.0.1` — the rehearsal failed with connection-refused on all three of its tests, which is exactly why the recipe was rehearsed before pushing; fixed by extending `ApiTestCase` and deleting the duplicated helper; (2) first draft referenced job-level `env` inside `services.mysql.env` via `${{ env.* }}` — that context is not reliably available there, so service credentials are hardcoded explicitly.
 - Outcome: rehearsed recipe 24/24 green, default path 24/24 green, lint clean, build clean, pushed as 3 conventional commits awaiting PR review. Note: M5 was still unmerged when this branch was cut, so CI will report 24 tests until M5 lands and this branch rebases.
+
 ## 2026-11-23 — M5: dashboard and follow-ups
 
 - Model: mimo-v2.6-flash-free (opencode)

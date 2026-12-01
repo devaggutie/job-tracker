@@ -14,7 +14,7 @@ Portfolio project built with an AI-assisted workflow: the code, the Git habits, 
 | Backend   | PHP 8.3 (no framework, PDO)           |
 | Database  | MySQL 8                               |
 | Local dev | Docker Compose                        |
-| Hosting   | AWS (planned: S3 + CloudFront, EC2)   |
+| Hosting   | AWS free tier (S3 + CloudFront + EC2) |
 
 ## Structure
 
@@ -83,8 +83,7 @@ All non-GET requests require the `X-CSRF-Token` header.
 - [x] M4 — React UI
 - [x] M5 — Dashboard and follow-ups
 - [x] M6 — CI (GitHub Actions)
-- [ ] M6 — CI (GitHub Actions)
-- [ ] M7 — AWS deployment
+- [x] M7 — AWS deployment
 - [ ] M8 — Portfolio polish
 
 ## How this project uses AI
